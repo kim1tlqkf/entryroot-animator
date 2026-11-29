@@ -144,6 +144,9 @@
   pointer-events: all;
 }
 #entryPainter .evr-center-cross { pointer-events: none; }
+/* 십자 기준 저장을 끄면 십자와 십자에 맞추는 단추를 숨긴다(격자·어니언스킨은 같은 덮개에 그려 그대로) */
+#entryPainter .evr-pivot-overlay[data-pivot-off="true"] .evr-center-cross { display: none; }
+#entryPainter .evr-tools[data-pivot-off="true"] :is(.evr-center-mode, .evr-center-now, .evr-align, .evr-arrange) { display: none; }
 /* 원근 변형(1.3.2): 켜 있는 동안 그림판 누르기를 막고 네 모서리 손잡이만 끈다 */
 #entryPainter .evr-center-cross line {
   stroke: #657b98; stroke-width: 2; stroke-linecap: round;
@@ -166,6 +169,14 @@
   box-shadow: 0 12px 40px rgba(0, 0, 0, .3); color: #2c3a4b; overflow: hidden;
   text-align: left; color-scheme: light; letter-spacing: normal;
 }
+/* 모양 목록 여러 개 고르기·묶음 끌기 */
+.entryPlaygroundPictureElement.evr-pic-picked { outline: 2px solid #4f80ff; outline-offset: -2px; background: rgba(79, 128, 255, .14); }
+.evr-pic-ghost {
+  position: fixed; z-index: 2147482700; padding: 4px 8px; border-radius: 6px; background: rgba(44, 58, 75, .92);
+  color: #fff; font: 12px/1.4 sans-serif; pointer-events: none;
+}
+.evr-pic-drop { position: fixed; z-index: 2147482699; height: 3px; margin-top: -1px; background: #4f80ff; pointer-events: none; }
+.evr-pic-object { outline: 2px solid #4f80ff; outline-offset: -2px; }
 /* 뒤에서 도는 작업(픽셀 아트 SVG 바꿔 끼우기) 진행 표시 */
 .evr-toast {
   position: fixed; left: 16px; bottom: 16px; z-index: 2147482700; padding: 8px 12px; /* 필터 덮개(2147482000)보다 위 */
@@ -186,6 +197,16 @@
   padding: 6px 14px; border: 1px solid #4f80ff; border-radius: 6px; background: #fff; color: #4f80ff; font: 600 13px/1 sans-serif; cursor: pointer;
 }
 .evr-load-cover .evr-load-retry:hover { background: #eef3ff; }
+/* 저장하지 않은 그림 되살리기: 답하기 전에 그리면 자동저장 칸이 덮이므로 그림 칸을 덮는다 */
+.evr-auto-cover {
+  position: absolute; inset: 0; z-index: 50; display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: center;
+  padding: 0 24px; text-align: center; background: rgba(255, 255, 255, .85); color: #2c3a4b; font: 13px/1.4 sans-serif;
+}
+.evr-auto-actions { display: flex; gap: 8px; }
+.evr-auto-cover button { padding: 6px 14px; border: 1px solid #4f80ff; border-radius: 6px; background: #fff; color: #4f80ff; font: 600 13px/1 sans-serif; cursor: pointer; }
+.evr-auto-cover button:hover { background: #eef3ff; }
+.evr-auto-cover .evr-auto-restore { background: #4f80ff; color: #fff; }
+.evr-auto-cover .evr-auto-restore:hover { background: #3f6fe8; }
 /* 오브젝트 추가하기 창의 "스프라이트 나누기" 탭: 탭 아래 내용 자리를 덮는다(top은 스크립트가 정함). */
 .evr-sheet-panel {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; display: flex;
@@ -308,6 +329,21 @@
 .evr-canvas .evr-slicer-status[data-warn="true"] { color: #c0392b; }
 /* 모양 이름 붙이기 창: 왼쪽 모양 목록(고른 줄 옅은 파랑), 오른쪽 새 이름 */
 .evr-slicer.evr-rename { width: min(760px, calc(100vw - 32px)); height: min(560px, calc(100vh - 32px)); }
+.evr-slicer.evr-features { display: block; width: min(440px, calc(100vw - 32px)); height: auto; }
+.evr-features-list { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 4px; }
+.evr-feature { display: flex; gap: 10px; align-items: flex-start; padding: 8px; border-radius: 6px; cursor: pointer; }
+.evr-feature:hover { background: #f3f6fb; }
+.evr-feature input { margin: 2px 0 0; }
+.evr-feature b { display: block; font-size: 13px; }
+.evr-feature small { display: block; color: #6b7a8c; font-size: 12px; line-height: 1.4; }
+.evr-features .evr-slicer-note { padding: 0 20px 16px; }
+.evr-feature.evr-grid-size { align-items: center; justify-content: space-between; cursor: default; }
+.evr-feature.evr-grid-size input { width: 64px; margin: 0; }
+/* 격자: 간격은 스크립트가 배율에 맞춰 정한다. 그림 입력을 막지 않는다 */
+.evr-grid {
+  position: absolute; z-index: 5; pointer-events: none;
+  background-image: linear-gradient(to right, rgba(79, 128, 255, .35) 1px, transparent 1px), linear-gradient(to bottom, rgba(79, 128, 255, .35) 1px, transparent 1px);
+}
 .evr-rename-list {
   flex: 1; min-height: 0; overflow-y: auto; padding: 6px; user-select: none;
   scrollbar-width: thin; scrollbar-color: #c3cdd9 transparent;
@@ -407,12 +443,14 @@
 }
 
 /* 고른 도형 투명도: 그림 칸 왼쪽 위에 뜨는 작은 상자(선택 도구로 고른 것이 있을 때만) */
-#entryPainter .evr-opacity-opts {
-  position: absolute; left: 12px; top: 12px; z-index: 30; display: flex; align-items: center; gap: 8px;
+#entryPainter .evr-opacity-opts, #entryPainter .evr-font-opts {
+  position: absolute; left: 12px; top: 12px; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: calc(100% - 24px); box-sizing: border-box;
   padding: 7px 12px; border: 1px solid #e2e2e2; border-radius: 8px; background: #fff;
   box-shadow: 0 2px 8px rgba(0, 0, 0, .12); font-family: NanumGothicOTF, NanumGothic, sans-serif; font-size: 12px; color: #555;
 }
 #entryPainter .evr-opacity-title { font-size: 13px; font-weight: 700; color: #2c313d; }
+#entryPainter .evr-font-opts select { max-width: 130px; height: 24px; border: 1px solid #d5dbe5; border-radius: 4px; background: #fff; color: #2c313d; font-size: 12px; }
+#entryPainter .evr-font-opts .evr-font-del:disabled { opacity: .4; cursor: default; }
 #entryPainter .evr-opacity-opts .evr-brush-level b { min-width: 2.6em; }
 #entryPainter .evr-opacity-opts [hidden] { display: none; }
 /* 비트맵 레이어 창: 그림 칸 오른쪽 위, 접어 둠 */
@@ -432,6 +470,7 @@
   display: flex; align-items: center; gap: 6px; height: 32px; margin: 3px 0; padding: 0 6px; border-radius: 6px; cursor: pointer;
 }
 #entryPainter .evr-layer[aria-selected="true"] { background: #eaf0ff; box-shadow: inset 0 0 0 1px #4f80ff; }
+#entryPainter .evr-layer[data-extra="true"] { box-shadow: none; }
 #entryPainter .evr-layer-eye {
   width: 22px; height: 22px; margin: 0; padding: 0; border: 0; border-radius: 4px; background: none; color: #4f80ff; font-size: 13px; cursor: pointer;
 }

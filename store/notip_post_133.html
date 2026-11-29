@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>노팁 글 1.3.3</title>
+<style>
+:root { --bg: #f3f3f3; --paper: #fff; --ink: #333; --sub: #777; --line: #ddd; --btn: #3b6cff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #1d1d1f; --sub: #aaa; } }
+:root[data-theme="dark"] { --bg: #1d1d1f; --sub: #aaa; }
+body { margin: 0; background: var(--bg); font-family: 'Nanum Gothic', '나눔고딕', 'Malgun Gothic', sans-serif; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 20px 16px 60px; }
+.how { color: var(--sub); font-size: 14px; line-height: 1.7; margin: 0 0 14px; }
+.bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+button { border: 0; border-radius: 8px; background: var(--btn); color: #fff; font: 700 14px sans-serif; padding: 8px 14px; cursor: pointer; }
+.done { color: var(--sub); font-size: 13px; }
+.title { background: var(--paper); color: var(--ink); padding: 12px 16px; border-radius: 8px; font-size: 17px; font-weight: 700; }
+/* 아래부터가 노팁 본문(엔트리 글 모양: 본문 15, 소제목 19 굵게, 소제목 앞 구분선) */
+#post { background: #fff; color: #333; padding: 28px 24px; border-radius: 8px; font-size: 15px; line-height: 1.8; overflow-wrap: anywhere; }
+#post p { margin: 0; }
+#post .h { font-size: 19px; font-weight: 700; }
+#post hr { border: 0; border-top: 1px solid #ccc; margin: 26px 0; }
+</style></head>
+<body><div class="wrap">
+<p class="how">제목과 본문을 각각 [복사]해서 노팁 글쓰기에 붙여 넣으세요. 움직이는 그림(promo_reel133_apng.png)은 본문 맨 위에 사진 버튼으로 넣고, 태그 칸에는 확프, 엔트리루트, 펜도구, 자동저장 정도를 넣으면 지난 글들과 같습니다.</p>
+
+<div class="bar"><b style="color:var(--sub);font-size:14px">제목</b><button data-copy="title">제목 복사</button><span class="done" id="title-done"></span></div>
+<div class="title" id="title">엔트리 그림판에 펜 도구랑 자동저장 생김, 복제도 편해짐 (엔트리루트 애니메이터 1.3.3)</div>
+
+<div class="bar"><b style="color:var(--sub);font-size:14px">본문</b><button data-copy="post">본문 복사</button><span class="done" id="post-done"></span></div>
+<div id="post">
+<p>안녕하세요, 엔트리루트입니다.</p>
+<p><br></p>
+<p>엔트리루트 애니메이터 1.3.3 업데이트가 나왔어요.</p>
+<p>이번엔 모양 탭에서 매번 손 가던 것들을 모았어요. 복제가 편해졌고, 펜 도구, 자동저장, 외부 글꼴이 새로 생겼어요.</p>
+<p><br></p>
+<p>▶ 설치 (무료): https://chromewebstore.google.com/detail/echgmhaolkddmdhikfahedjeddnbkejk</p>
+<p><br></p>
+<p>이미 쓰고 계시면 크롬이 알아서 1.3.3으로 올려 줘요(몇 시간 걸릴 수 있어요).</p>
+<p>처음이라면 [Chrome에 추가] 누르고 엔트리 만들기 화면 새로고침하면 끝.</p>
+<p><br></p>
+<p>목차</p>
+<p>1. 모양 목록 편해짐</p>
+<p>2. 펜 도구</p>
+<p>3. 둥근 끝, 모서리 둥글기</p>
+<p>4. 가운데로, 중심점에 붙기, 격자</p>
+<p>5. 외부 글꼴</p>
+<p>6. 모양 자동저장</p>
+<p>7. 기능 설정</p>
+<p>8. 고친 것들</p>
+
+<hr>
+<p class="h">1. 모양 목록 편해짐</p>
+<p><br></p>
+<p>프레임 애니 만들 때 제일 손이 많이 가던 모양 목록을 손봤어요.</p>
+<p><br></p>
+<p>- [복제하기]를 누르면 복제본이 바로 뒤에 들어가고 복제본이 선택돼요. 복제해 놓고 깜빡해서 원본에 다음 프레임을 그리던 일이 없어져요.</p>
+<p>- Ctrl로 하나씩, Shift로 범위를 골라서 복제, 복사, 붙여넣기, 삭제, 끌어서 순서 바꾸기를 한 번에 해요. 다른 오브젝트에 끌어 놓으면 복사돼요.</p>
+<p>- 여러 장 고르고 오른쪽 클릭하면 [이름 붙이기]로 이름도 한 번에 바꾸고, [이미지로 내보내기]로 ZIP 한 파일로 내려받아요.</p>
+<p>- 그림 파일을 모양 목록에 끌어 놓으면 지금 모양 뒤에 들어가요. GIF, 움직이는 WebP, APNG는 프레임마다 모양으로 나뉘어요.</p>
+<p>- 묶음 복제, 붙여넣기, 삭제는 되돌리기로 제자리로 돌아와요.</p>
+<p><br></p>
+<p>복제하고 바로 그리고, 복제하고 바로 그리고. 이렇게 쭉 이어 가면 돼요.</p>
+
+<hr>
+<p class="h">2. 펜 도구</p>
+<p><br></p>
+<p>점을 찍어 곡선을 그리는 펜이 벡터 모드 [선] 바로 뒤에 생겼어요.</p>
+<p><br></p>
+<p>- 누르면 점, 끌면 곡선 손잡이가 나와요. Alt를 누르면 뾰족한 점이에요.</p>
+<p>- Enter나 더블클릭으로 끝내고, Esc로 취소해요.</p>
+<p>- 오른쪽 클릭이나 Backspace로 마지막 점을 지워요.</p>
+<p>- 첫 점을 누르면 닫혀요. (닫아도 칠은 안 들어가요. 엔트리 선이랑 같아요)</p>
+<p>- 굵기랑 색은 선 도구 옵션 그대로 써요.</p>
+<p><br></p>
+<p>일러스트처럼 깔끔한 선 딸 때 좋아요.</p>
+
+<hr>
+<p class="h">3. 둥근 끝, 모서리 둥글기</p>
+<p><br></p>
+<p>각진 선이랑 사각형을 둥글게 만들 수 있어요.</p>
+<p><br></p>
+<p>- 선이나 펜 도구를 고르면 아래에 [둥근 끝]이 나와요. 켜 두면 새로 그리는 선의 끝과 꺾인 곳이 둥글고, 브라우저에 기억돼요.</p>
+<p>- 이미 그린 선은 골라서 투명도 상자의 [둥근 끝]을 누르면 돼요.</p>
+<p>- 사각형 같은 도형을 고르면 [모서리] 밀대가 나와요. 0%는 뾰족, 100%는 가장 짧은 변의 절반까지 둥글어요. 칠이랑 선이 같이 둥글어져요.</p>
+<p>- 옮기거나 돌린 뒤에도, 저장했다 다시 열어도 밀대로 다시 바꿀 수 있어요. 0%로 돌리면 원래대로예요.</p>
+
+<hr>
+<p class="h">4. 가운데로, 중심점에 붙기, 격자</p>
+<p><br></p>
+<p>그림을 눈대중으로 맞추지 않아도 돼요.</p>
+<p><br></p>
+<p>- [도구] 목록의 [가운데로]를 누르면 지금 모양 그림이 회색 십자 가운데로 바로 가요. 되돌리기도 돼요.</p>
+<p>- 그림을 끌다가 십자 근처에 가면 딱 붙어요. 잠깐 안 붙게 하려면 Alt를 누른 채 끌면 돼요.</p>
+<p>- [도구] 목록의 [격자]를 켜면 격자가 보이고 끌기, 선, 펜이 칸에 맞아요. 칸 크기는 [기능 설정]에서 바꿔요(처음엔 16). #도트러_필수_4탄</p>
+
+<hr>
+<p class="h">5. 외부 글꼴</p>
+<p><br></p>
+<p>모양 탭 문자 도구에서 내 글꼴 파일을 쓸 수 있어요.</p>
+<p><br></p>
+<p>- 문자 도구를 고르면 그림 칸 왼쪽 위에 [외부 글꼴] 상자가 떠요. [글꼴 넣기]로 ttf, otf, woff, woff2 파일을 넣으면 돼요.</p>
+<p>- 글꼴 파일은 이 브라우저에만 담겨요. 서버에는 안 올라가요.</p>
+<p>- 저장한 그림에는 글꼴 모양이 그대로 남아서, 확장이 없는 사람이 작품을 봐도 그 글꼴로 보여요.</p>
+<p>- 벡터 모양을 글꼴 없는 브라우저에서 다시 열면 다른 글꼴로 보여요. 그대로 저장하면 그림도 바뀌니까, 알림이 뜨면 같은 글꼴을 넣어 주세요.</p>
+<p><br></p>
+<p>(글상자 오브젝트는 안 돼요. 모양 탭 글자만이에요. 글꼴 사용 범위는 직접 확인해 주세요.)</p>
+
+<hr>
+<p class="h">6. 모양 자동저장</p>
+<p><br></p>
+<p>그리다가 탭이 죽거나 실수로 새로고침해도 그린 게 남아요.</p>
+<p><br></p>
+<p>- 고치고 잠깐 멈추면 브라우저에 모양마다 한 칸씩 남겨요. 서버에는 안 올라가요.</p>
+<p>- 다시 열면 그 모양에서 [되살리기] [버리기]를 물어봐요.</p>
+<p>- 되살려도 [저장하기]를 눌러야 작품에 들어가요.</p>
+<p>- 저장에 성공하면 그 칸은 지워져요.</p>
+<p>- 뼈대 모드 중에는 안 남겨요. 뼈대 모드를 닫으면 다시 남겨요.</p>
+
+<hr>
+<p class="h">7. 기능 설정</p>
+<p><br></p>
+<p>"이건 끄고 싶다" 하는 의견이 있어서 넣었어요. [도구] 목록 맨 아래 [기능 설정]에서 끄고 켤 수 있어요.</p>
+<p><br></p>
+<p>- 부드러운 붓과 지우개</p>
+<p>- 영역 채우기</p>
+<p>- 휠 확대와 끌기 화면 이동</p>
+<p>- 모양 목록 편의</p>
+<p>- 모양 자동저장</p>
+<p>- 끌 때 중심점에 붙기</p>
+<p><br></p>
+<p>끄면 엔트리 원래 동작으로 돌아가요. 바로 적용되고 이 브라우저에 기억돼요.</p>
+
+<hr>
+<p class="h">8. 고친 것들</p>
+<p><br></p>
+<p>- 채우기로 원을 칠하면 윤곽이 울퉁불퉁해지던 것. 이제 도형 안쪽 전체를 칠하면 그 도형 칠이 바뀌어요.</p>
+<p>- 완전한 수평선이나 수직선을 고르면 선이 사라지던 엔트리 문제 (이미 망가진 채 저장된 선은 고치지 않아요)</p>
+<p>- [픽셀 아트]를 켤 때 그림을 못 받으면 단추가 꺼진 채 멈춰 있던 것</p>
+
+<hr>
+<p class="h">알아 두세요</p>
+<p><br></p>
+<p>- 엔트리와 관계없는 개인이 만든 비공식 확장이에요. 엔트리가 업데이트되면 잠깐 안 될 수도 있어요.</p>
+<p>- 처음 쓸 땐 작품을 .ent로 백업해 두세요. 원본 지키려면 [새 모양으로 저장하기]!</p>
+<p>- 개인정보는 안 모아요. 그림은 엔트리 저장이랑 똑같이 엔트리 서버에만 올라가요. 자동저장 그림과 글꼴은 브라우저에만 남아요.</p>
+<p>- 펜 도구는 마우스로만 확인했어요. 태블릿 펜이나 터치로 쓰면 다르게 움직일 수 있어요.</p>
+<p>- 디버깅 툴이랑 같이 켠 상태는 아직 못 써 봤어요.</p>
+<p>- 저장했는데도 다시 열 때 자동저장을 한 번 더 물어보는 일이 있었어요(원인은 아직 못 찾았어요). 그럴 땐 [되살리기]로 그림을 보고 정해 주세요.</p>
+<p>- 뼈대, 레이어, 어니언스킨 같은 전체 기능 설명이랑 소스 코드 주소는 스토어 설명 맨 아래에 있어요.</p>
+<p><br></p>
+<p>버그나 "이런 기능도 있으면 좋겠다" 하는 거 댓글로 남겨 주세요.</p>
+<p>댓글 하나하나 다 보고 있어요 :D</p>
+</div>
+</div>
+<script>
+// 브라우저 기본 복사는 문단마다 빈 줄을 끼우고(글자만 붙을 때 줄 간격이 두 배) 글꼴·색·배경을 inline으로 실어 보내서,
+// 줄 하나 = 문단 하나인 글자와 굵게·크기·구분선만 든 HTML을 직접 만든다
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function clipOf(id) {
+  if (id === 'title') return { plain: document.getElementById('title').textContent.trim(), html: null };
+  const plain = [], html = [];
+  for (const el of document.getElementById('post').children) {
+    const s = el.tagName === 'HR' ? '' : el.textContent;
+    plain.push(s);
+    html.push(el.tagName === 'HR' ? '<hr>' : !s ? '<p><br></p>' : el.classList.contains('h') ? `<p><b><span style="font-size:19px">${esc(s)}</span></b></p>` : `<p>${esc(s)}</p>`);
+  }
+  return { plain: plain.join('\n'), html: html.join('') };
+}
+document.querySelectorAll('button[data-copy]').forEach(button => button.addEventListener('click', () => {
+  const id = button.dataset.copy, done = document.getElementById(id + '-done'), clip = clipOf(id);
+  const fill = event => { event.clipboardData.setData('text/plain', clip.plain); if (clip.html) event.clipboardData.setData('text/html', clip.html); event.preventDefault(); };
+  document.addEventListener('copy', fill, { once: true });
+  let ok = false; try { ok = document.execCommand('copy'); } catch { ok = false; }
+  document.removeEventListener('copy', fill);
+  done.textContent = ok ? '복사했어요' : '복사가 안 됐어요. 직접 끌어서 고른 뒤 Ctrl+C 하세요';
+}));
+</script>
+</body></html>
