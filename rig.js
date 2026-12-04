@@ -914,6 +914,7 @@
     const copy = root.cloneNode(true);
     copy.setAttribute('width', String(width));
     copy.setAttribute('height', String(height));
+    await embedFonts(copy);
     const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],
       { type: 'image/svg+xml' }));
     try {
@@ -8609,8 +8610,9 @@
   // 모양을 다시 열면 기본 글꼴로 그려지고 그대로 저장하면 PNG도 바뀐다 — 그래서 열 때 알린다. 엔트리 글꼴 목록은 시작 때 한 번 만들어져 따로 칸을 둔다.
   const FONT_DB = 'entryVectorRigFonts', FONT_STORE = 'fonts';
   const externalFonts = new Map(); // 이름 → FontFace
+  const fontFiles = new Map(), fontUrls = new Map(); // 이름 → 글꼴 파일, 그 data 주소
   const fontWarned = new Set();
-  let fontDbPromise = null, fontsReady = null, fontsDone = false, fontSeen = null;
+  let fontDbPromise = null, fontsReady = null, fontsDone = false, fontSeen = null, fontLate = false, fontLateTold = false;
   function fontDb() {
     fontDbPromise ||= new Promise((resolve, reject) => {
       const request = indexedDB.open(FONT_DB, 1);
@@ -8646,6 +8648,43 @@
     if (old) document.fonts.delete(old);
     document.fonts.add(face);
     externalFonts.set(name, face);
+    fontFiles.set(name, data);
+    fontUrls.delete(name);
+  }
+  // 그림으로 띄운 SVG는 문서에 넣은 글꼴을 못 쓴다 — 쓰인 외부 글꼴을 그 SVG 안에 담아 굽는다(굽는 사본에만, 올리는 SVG는 그대로)
+  function fontUrl(name) {
+    if (!fontUrls.has(name)) fontUrls.set(name, new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(new Blob([fontFiles.get(name)], { type: 'font/ttf' }));
+    }));
+    return fontUrls.get(name);
+  }
+  async function embedFonts(root) {
+    const families = new Set([root, ...root.querySelectorAll('[font-family]')]
+      .flatMap(node => (node.getAttribute('font-family') || '').split(',').map(family => family.trim().replace(/^["']|["']$/g, ''))));
+    families.delete('');
+    if (!families.size) return;
+    loadStoredFonts();
+    // 글꼴 저장소가 답하지 않아도 굽기는 끝나야 한다 — 한 번 늦으면 다시 기다리지 않고, 엔트리 글꼴이 아닌 글자가 기본 글꼴로 구워질 수 있어 한 번 알린다
+    if (!fontsDone && !fontLate) fontLate = !(await Promise.race([fontsReady.then(() => true), new Promise(resolve => setTimeout(resolve, 10000, false))]));
+    if (!fontsDone && !fontLateTold) {
+      const entry = new Set((window.EntryStatic?.fonts || []).map(font => font.family));
+      if ([...families].some(family => !entry.has(family))) {
+        fontLateTold = true;
+        toast('넣어 둔 글꼴을 아직 불러오지 못했습니다. 글자가 든 모양이 기본 글꼴로 올라갔을 수 있으니, 그 모양을 열어 다시 저장하세요.', 10000);
+      }
+    }
+    const rules = [];
+    for (const name of families) {
+      if (!fontFiles.has(name)) continue;
+      try { rules.push(`@font-face{font-family:"${name}";src:url(${await fontUrl(name)})}`); } catch (error) { console.warn('[entry-vector-rig] 글꼴 담기', name, error); }
+    }
+    if (!rules.length) return;
+    const style = root.ownerDocument.createElementNS(NS, 'style');
+    style.textContent = rules.join('');
+    root.insertBefore(style, root.firstChild);
   }
   // 글꼴이 늦게 오면 이미 연 글자가 기본 글꼴 폭으로 남는다
   function redrawFontText() {
@@ -8680,6 +8719,8 @@
     const face = externalFonts.get(name);
     if (face) document.fonts.delete(face);
     externalFonts.delete(name);
+    fontFiles.delete(name);
+    fontUrls.delete(name);
     await fontTx('readwrite', store => store.delete(name));
     if (paintStore()?.getState().tool?.fontInfo?.family === name) applyFont(window.EntryStatic?.fonts?.[0]?.family);
     fontSeen = null;
